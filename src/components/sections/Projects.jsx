@@ -1,16 +1,24 @@
 "use client";
 
-import { useRef, useEffect } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { FaGithub, FaExternalLinkAlt } from "react-icons/fa";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { FaGithub, FaExternalLinkAlt, FaTimes, FaExpandAlt, FaCheckCircle, FaStar } from "react-icons/fa";
 
 const projectsData = [
   {
     id: 1,
     title: "SantriCard",
+    subtitle: "Closed-Loop Digital Payment Ecosystem",
+    featured: true,
+    gridSpan: "lg:col-span-8 md:col-span-2",
     description: "Platform digital tertutup (closed-loop) untuk ekosistem pesantren. Memungkinkan transaksi harian tanpa uang tunai (cashless) via QR Code, dilengkapi fitur limit jajan harian dan monitoring riwayat pengeluaran oleh orang tua secara real-time.",
-    tech: ["Laravel", "Next.js", "Tailwind", "MySQL"],
+    features: [
+      "Transaksi Cashless Cepat via QR Code & RFID",
+      "Sistem Wali Santri & Limit Jajan Harian Real-time",
+      "Dashboard Rekapitulasi Keuangan & Laporan Otomatis",
+      "Manajemen Akun Terorganisir & Multi-role Access"
+    ],
+    tech: ["Laravel", "Next.js", "Tailwind CSS", "MySQL"],
     image: "https://images.unsplash.com/photo-1557821552-17105176677c?q=80&w=1000&auto=format&fit=crop",
     github: "https://github.com/azka13labib-ops/SantriCard",
     live: "#",
@@ -18,8 +26,16 @@ const projectsData = [
   {
     id: 2,
     title: "OpsBase",
+    subtitle: "Discord Community Admin Mobile Suite",
+    featured: false,
+    gridSpan: "lg:col-span-4 md:col-span-1",
     description: "Aplikasi seluler (mobile) modern khusus untuk administrator dan moderator komunitas Discord. Dilengkapi dengan dashboard statistik real-time, sistem moderasi cepat (Warn, Mute, Kick, Ban), dan manajemen event.",
-    tech: ["Flutter", "Supabase", "Typescript"],
+    features: [
+      "Dashboard Statistik Server & Aktivitas Member",
+      "Aksi Moderasi Cepat (Kick, Ban, Mute, Warn)",
+      "Manajemen Event Komunitas & Pengingat Otomatis"
+    ],
+    tech: ["Flutter", "Supabase", "TypeScript"],
     image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1000&auto=format&fit=crop",
     github: "https://github.com/azka13labib-ops/OpsBase",
     live: "#",
@@ -27,8 +43,16 @@ const projectsData = [
   {
     id: 3,
     title: "Azka Top Up",
+    subtitle: "Instant Game Voucher Payment Platform",
+    featured: false,
+    gridSpan: "lg:col-span-4 md:col-span-1",
     description: "Platform layanan top up game dan voucher digital instan 24/7. Dibangun dengan antarmuka yang cepat dan responsif, memudahkan pengguna melakukan transaksi pembelian dengan berbagai metode pembayaran otomatis.",
-    tech: ["Next.js", "Laravel", "TypeScript", ],
+    features: [
+      "Proses Pembelian Voucher Kilat 24/7 Transaksi Otomatis",
+      "Integrasi Multi-Payment Gateway (QRIS, E-Wallet, Transfer)",
+      "Cek ID Game Otomatis & Notifikasi Status WhatsApp"
+    ],
+    tech: ["Next.js", "Laravel", "TypeScript"],
     image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1000&auto=format&fit=crop",
     github: "https://github.com/azka13labib-ops/fe-azka-top-up",
     live: "#",
@@ -36,7 +60,15 @@ const projectsData = [
   {
     id: 4,
     title: "Azkatravel Trip Studio",
+    subtitle: "End-to-End Travel Booking Engine",
+    featured: false,
+    gridSpan: "lg:col-span-4 md:col-span-1",
     description: "Sistem informasi dan manajemen pemesanan travel. Dirancang untuk memberikan pengalaman booking yang seamless bagi pelanggan, lengkap dengan manajemen paket wisata dan rute perjalanan.",
+    features: [
+      "Katalog Paket Wisata & Pilihan Rute Fleksibel",
+      "Formulir Reservasi Seamless & Kalkulasi Biaya Otomatis",
+      "Sistem Konfirmasi Tiket & Invoice Digital"
+    ],
     tech: ["React", "Supabase", "TypeScript", "Tailwind CSS"],
     image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1000&auto=format&fit=crop",
     github: "https://github.com/azka13labib-ops/Azkatravel-Trip-Studio",
@@ -45,8 +77,16 @@ const projectsData = [
   {
     id: 5,
     title: "Vorxa (To-Do List)",
+    subtitle: "Minimalist Productivity & Task Tracker",
+    featured: false,
+    gridSpan: "lg:col-span-4 md:col-span-1",
     description: "Aplikasi manajemen tugas (to-do list) yang produktif dan elegan. Mengusung konsep minimalis namun powerful dengan fitur pelacakan prioritas, tenggat waktu, serta status penyelesaian pekerjaan.",
-    tech: ["Flutter", "Supabase", "Typescript", ],
+    features: [
+      "Manajemen Kategori Tugas & Skala Prioritas Workload",
+      "Pelacak Tenggat Waktu (Deadline) & Pengingat",
+      "Antarmuka Sleek & Mode Gelap Modern"
+    ],
+    tech: ["Flutter", "Supabase", "TypeScript"],
     image: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?q=80&w=1000&auto=format&fit=crop",
     github: "https://github.com/azka13labib-ops/TO-DO-LIST",
     live: "#",
@@ -54,127 +94,219 @@ const projectsData = [
 ];
 
 export default function Projects() {
-  const containerRef = useRef(null);
-  const scrollWrapperRef = useRef(null);
-
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
-    let ctx = gsap.context(() => {
-      // Small timeout to ensure DOM is fully rendered for accurate width calculation
-      setTimeout(() => {
-        if(!scrollWrapperRef.current) return;
-        
-        const totalScrollWidth = scrollWrapperRef.current.scrollWidth - window.innerWidth;
-        
-        gsap.to(scrollWrapperRef.current, {
-          x: () => -totalScrollWidth,
-          ease: "none",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            pin: true,
-            scrub: 1,
-            start: "top top",
-            end: () => "+=" + totalScrollWidth,
-            invalidateOnRefresh: true,
-          }
-        });
-      }, 100);
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, []);
+  const [selectedProject, setSelectedProject] = useState(null);
 
   return (
     <section 
-      ref={containerRef}
       id="projects" 
-      className="relative w-full h-screen bg-[#0a0a0a] text-white overflow-hidden flex flex-col justify-center"
+      className="relative w-full min-h-screen bg-[#050505] text-white py-24 px-6 md:px-12 lg:px-20 flex flex-col justify-center z-30"
     >
-      {/* Pink Wave Divider (extends Skills section into Projects) */}
-      <div className="absolute -top-px left-0 w-full leading-none pointer-events-none z-0">
-        <svg
-          className="relative block w-full h-[100px] md:h-[150px]"
-          viewBox="0 0 1200 200"
-          preserveAspectRatio="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M0,0 L0,40 C250,160 400,180 600,180 C750,180 800,60 950,60 C1100,60 1150,160 1200,180 L1200,0 Z"
-            fill="#FB64B6"
-          />
-        </svg>
-      </div>
+      {/* Background Glow Accents */}
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#FB64B6]/10 rounded-full blur-[160px] pointer-events-none"></div>
 
-      {/* Header */}
-      <div className="absolute top-24 md:top-32 left-6 md:left-12 lg:left-24 z-20 pointer-events-none">
-        <h2 className="font-orbitron font-black text-4xl md:text-6xl text-white tracking-widest uppercase">
-          Featured <span className="text-[#FB64B6] border-b-4 border-[#FB64B6]">Projects</span>
-        </h2>
-        <p className="font-mono text-neutral-400 mt-4 max-w-xl text-sm md:text-base">
-          Scroll down to explore my recent work. These projects demonstrate my ability to architect scalable solutions and design immersive experiences.
-        </p>
-      </div>
-
-      {/* Horizontal Scroll Wrapper */}
-      <div 
-        ref={scrollWrapperRef}
-        className="flex w-fit items-center h-full px-6 md:px-12 lg:px-24 pt-40 pb-16 gap-8 md:gap-16 will-change-transform"
-      >
-        {projectsData.map((project, idx) => (
-          <div 
-            key={project.id} 
-            className="project-card relative w-[85vw] md:w-[60vw] lg:w-[45vw] h-[60vh] shrink-0 group rounded-3xl overflow-hidden border border-white/10 bg-[#111111] shadow-2xl"
-          >
-            {/* Background Image with Overlay */}
-            <div 
-              className="absolute inset-0 bg-cover bg-center transition-transform duration-700 md:group-hover:scale-110 opacity-10 md:opacity-30 md:group-hover:opacity-10"
-              style={{ backgroundImage: `url(${project.image})` }}
-            ></div>
-            
-            {/* Content Container */}
-            <div className="absolute inset-0 p-8 md:p-12 flex flex-col justify-end z-10 transition-all duration-500">
-              {/* Project Number */}
-              <div className="absolute top-8 right-8 font-orbitron font-black text-6xl text-white/5 select-none pointer-events-none">
-                0{idx + 1}
-              </div>
-
-              {/* Tags */}
-              <div className="flex flex-wrap gap-2 mb-4 translate-y-0 opacity-100 md:translate-y-8 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 transition-all duration-500 delay-100">
-                {project.tech.map((t, i) => (
-                  <span key={i} className="px-3 py-1 text-[10px] md:text-xs font-mono font-bold bg-[#FB64B6] text-black rounded-full uppercase tracking-wider">
-                    {t}
-                  </span>
-                ))}
-              </div>
-
-              {/* Title & Desc */}
-              <h3 className="font-orbitron font-black text-3xl md:text-5xl mb-4 text-[#FB64B6] md:text-white md:group-hover:text-[#FB64B6] transition-colors duration-300">
-                {project.title}
-              </h3>
-              <p className="font-mono text-neutral-300 text-xs md:text-sm mb-8 max-w-md line-clamp-3">
-                {project.description}
-              </p>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-4 translate-y-0 opacity-100 md:translate-y-8 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 transition-all duration-500 delay-200">
-                <a href={project.live} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-6 py-3 bg-[#FB64B6] text-black font-bold font-orbitron text-xs md:text-sm hover:bg-white transition-colors rounded-full shadow-[0_0_15px_rgba(251,100,182,0.4)]">
-                  <FaExternalLinkAlt /> Live Demo
-                </a>
-                <a href={project.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-6 py-3 bg-[#1a1a1a] text-white border border-white/20 font-bold font-orbitron text-xs md:text-sm hover:bg-white/10 transition-colors rounded-full">
-                  <FaGithub /> Source
-                </a>
-              </div>
+      <div className="max-w-7xl mx-auto w-full relative z-10">
+        
+        {/* Header Section */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6 border-b border-white/10 pb-8">
+          <div>
+            <div className="flex items-center gap-3 mb-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#FB64B6] animate-pulse"></span>
+              <span className="font-mono text-xs text-[#FB64B6] tracking-widest uppercase font-bold">Curated Works</span>
             </div>
-
-            {/* Hover Glow Effect (Desktop Only) */}
-            <div className="hidden md:block absolute inset-0 rounded-3xl ring-2 ring-[#FB64B6] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+            <h2 className="font-orbitron font-black text-4xl md:text-6xl text-white tracking-tight">
+              FEATURED <span className="text-[#FB64B6]">PROJECTS</span>
+            </h2>
           </div>
-        ))}
+          <p className="font-mono text-neutral-400 max-w-md text-xs md:text-sm leading-relaxed">
+            Eksplorasi kumpulan proyek pilihan yang dirancang dengan arsitektur bersih, performa tinggi, dan antarmuka modern.
+          </p>
+        </div>
 
-        {/* Dummy spacer at the end to allow the last card to reach the center */}
-        <div className="w-[10vw] shrink-0"></div>
+        {/* Bento Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
+          {projectsData.map((project) => (
+            <motion.div
+              key={project.id}
+              whileHover={{ y: -6 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              onClick={() => setSelectedProject(project)}
+              className={`${project.gridSpan} group relative bg-[#0e0e0e] border border-white/10 hover:border-[#FB64B6]/50 rounded-3xl overflow-hidden cursor-pointer shadow-xl flex flex-col justify-between transition-colors duration-300 min-h-[360px] md:min-h-[400px]`}
+            >
+              {/* Background Image Container */}
+              <div className="absolute inset-0 z-0 overflow-hidden">
+                <img 
+                  src={project.image} 
+                  alt={project.title}
+                  className="w-full h-full object-cover object-center opacity-25 group-hover:opacity-45 group-hover:scale-105 transition-all duration-700 ease-out" 
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0e0e0e] via-[#0e0e0e]/80 to-transparent"></div>
+              </div>
+
+              {/* Card Top Badges */}
+              <div className="relative z-10 p-6 md:p-8 flex items-center justify-between">
+                {project.featured ? (
+                  <span className="flex items-center gap-1.5 px-3.5 py-1 text-[11px] font-mono font-bold bg-[#FB64B6] text-black rounded-full uppercase tracking-wider shadow-[0_0_15px_rgba(251,100,182,0.4)]">
+                    <FaStar className="text-[10px]" /> Featured Case Study
+                  </span>
+                ) : (
+                  <span className="px-3 py-1 text-[10px] font-mono text-white/60 bg-white/10 rounded-full uppercase tracking-wider backdrop-blur-md border border-white/10">
+                    Project 0{project.id}
+                  </span>
+                )}
+
+                <div className="w-10 h-10 rounded-full bg-black/50 border border-white/10 flex items-center justify-center text-white/70 group-hover:text-[#FB64B6] group-hover:border-[#FB64B6]/50 group-hover:bg-[#FB64B6]/10 transition-all duration-300">
+                  <FaExpandAlt className="text-xs group-hover:scale-110 transition-transform" />
+                </div>
+              </div>
+
+              {/* Card Bottom Content */}
+              <div className="relative z-10 p-6 md:p-8 pt-0">
+                {/* Tech Stack Pills */}
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {project.tech.map((t, i) => (
+                    <span 
+                      key={i} 
+                      className="px-2.5 py-0.5 text-[10px] font-mono font-semibold bg-[#FB64B6]/10 text-[#FB64B6] border border-[#FB64B6]/20 rounded-md uppercase"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Title & Subtitle */}
+                <h3 className="font-orbitron font-black text-2xl md:text-3xl text-white group-hover:text-[#FB64B6] transition-colors duration-300 mb-1">
+                  {project.title}
+                </h3>
+                <p className="font-mono text-xs text-neutral-400 mb-3 font-medium">
+                  {project.subtitle}
+                </p>
+
+                <p className="font-mono text-xs text-neutral-400 line-clamp-2 leading-relaxed opacity-90">
+                  {project.description}
+                </p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
+
+      {/* Case Study Modal Dialog */}
+      <AnimatePresence>
+        {selectedProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelectedProject(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-black/85 backdrop-blur-xl"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-4xl max-h-[85vh] bg-[#0c0c0c] border border-white/15 rounded-3xl overflow-hidden flex flex-col shadow-2xl relative scrollbar-hide"
+            >
+              {/* Modal Header Bar */}
+              <div className="flex items-center justify-between px-6 py-4 bg-[#141414] border-b border-white/10 shrink-0">
+                <div className="flex items-center gap-3">
+                  <span className="w-3 h-3 rounded-full bg-[#FB64B6]"></span>
+                  <span className="font-orbitron font-bold text-sm text-white tracking-widest uppercase">
+                    Case Study Showcase
+                  </span>
+                </div>
+                <button 
+                  onClick={() => setSelectedProject(null)}
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-neutral-400 hover:text-white flex items-center justify-center transition-colors"
+                >
+                  <FaTimes className="text-sm" />
+                </button>
+              </div>
+
+              {/* Modal Scrollable Body */}
+              <div className="overflow-y-auto p-6 md:p-10 space-y-8">
+                {/* Banner Image */}
+                <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden border border-white/10 shadow-lg">
+                  <img 
+                    src={selectedProject.image} 
+                    alt={selectedProject.title} 
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                  <div className="absolute bottom-6 left-6 right-6">
+                    <span className="px-3 py-1 text-[10px] font-mono font-bold bg-[#FB64B6] text-black rounded-full uppercase tracking-wider">
+                      {selectedProject.tech[0]} Stack
+                    </span>
+                    <h2 className="font-orbitron font-black text-3xl md:text-5xl text-white mt-2">
+                      {selectedProject.title}
+                    </h2>
+                  </div>
+                </div>
+
+                {/* Subtitle & Description */}
+                <div>
+                  <h3 className="font-orbitron font-bold text-lg text-[#FB64B6] mb-2">
+                    {selectedProject.subtitle}
+                  </h3>
+                  <p className="font-mono text-neutral-300 text-sm leading-relaxed">
+                    {selectedProject.description}
+                  </p>
+                </div>
+
+                {/* Key Features */}
+                <div>
+                  <h4 className="font-orbitron font-bold text-white text-base mb-4 uppercase tracking-wider">
+                    Fitur & Arsitektur Utama
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {selectedProject.features.map((feature, i) => (
+                      <div key={i} className="flex items-start gap-3 p-3.5 rounded-xl bg-white/5 border border-white/5">
+                        <FaCheckCircle className="text-[#FB64B6] text-sm shrink-0 mt-0.5" />
+                        <span className="font-mono text-xs text-neutral-300">{feature}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Tech Stack Used */}
+                <div>
+                  <h4 className="font-orbitron font-bold text-white text-base mb-3 uppercase tracking-wider">
+                    Teknologi yang Digunakan
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedProject.tech.map((t, i) => (
+                      <span key={i} className="px-3.5 py-1.5 text-xs font-mono font-bold bg-[#FB64B6]/15 text-[#FB64B6] border border-[#FB64B6]/30 rounded-xl">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Action CTA Buttons */}
+                <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-white/10">
+                  <a 
+                    href={selectedProject.live} 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="flex items-center gap-2 px-7 py-3.5 bg-[#FB64B6] text-black font-bold font-orbitron text-xs md:text-sm hover:bg-white transition-all rounded-full shadow-[0_0_20px_rgba(251,100,182,0.4)]"
+                  >
+                    <FaExternalLinkAlt className="text-xs" /> Live Preview
+                  </a>
+                  <a 
+                    href={selectedProject.github} 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="flex items-center gap-2 px-7 py-3.5 bg-white/5 text-white border border-white/20 font-bold font-orbitron text-xs md:text-sm hover:bg-white/15 transition-all rounded-full"
+                  >
+                    <FaGithub className="text-sm" /> Source Code
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
