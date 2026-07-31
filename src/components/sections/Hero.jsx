@@ -374,7 +374,7 @@ export default function Hero() {
         {/* Absolute Bottom Left: Welcome Tagline */}
         <div className="absolute bottom-[10%] left-[4%] z-20 w-75 lg:w-105 2xl:w-112.5 text-black hidden md:block hero-bottom-item">
           <div className="font-mono text-neutral-800 tracking-widest text-lg">
-            Welcome to my <span className="font-caveat font-bold text-blue-500 text-sm">portfolio</span>, where you can get an idea about, <span className="font-caveat font-black text-sm">me</span> and explore my latest <span className="font-caveat italic font-semibold text-pink-500 text-xs">projects</span>.
+            Welcome to my <span className="font-caveat font-bold text-blue-700 text-sm">portfolio</span>, where you can get an idea about, <span className="font-caveat font-black text-sm">me</span> and explore my latest <span className="font-caveat italic font-semibold text-pink-700 text-xs">projects</span>.
           </div>
         </div>
 

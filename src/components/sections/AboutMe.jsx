@@ -108,7 +108,11 @@ export default function AboutMe() {
         ref={textContainerRef}
         className="absolute top-[28%] md:top-[35%] left-1/2 -translate-x-1/2 font-orbitron font-black text-neutral-200 text-lg md:text-2xl 2xl:text-3xl uppercase w-full max-w-6xl px-6 md:px-10 text-center tracking-wider leading-snug md:leading-relaxed z-30"
       >
-        <p className="flex flex-wrap justify-center gap-x-2 gap-y-2 md:gap-y-3">
+        {/* Screen reader accessible version of the animated text */}
+        <p className="sr-only">
+          My name is Azka Labib (Azka). I specialize in Web Development, with a strong focus on Full Stack Engineering. I work with modern technologies such as Laravel, Next.js. I am passionate about building scalable digital products and creating meaningful user experiences.
+        </p>
+        <p className="flex flex-wrap justify-center gap-x-2 gap-y-2 md:gap-y-3" aria-hidden="true">
           {words.map((word, index) => {
             let colorClass = "";
             if (word.type === "blue-dashed") {
@@ -132,7 +136,7 @@ export default function AboutMe() {
       </div>
 
       {/* Decorative Vector SVG on the bottom-left */}
-      <div className="about-illustration absolute bottom-[2%] left-[2%] h-[120px] md:h-[200px] w-[120px] md:w-[200px] select-none pointer-events-none z-30">
+      <div className="about-illustration absolute bottom-[2%] left-[2%] h-30 md:h-50 w-30 md:w-50 select-none pointer-events-none z-30">
         <svg viewBox="0 0 200 200" fill="none" className="w-full h-full stroke-[#FB64B6] stroke-[1.5] drop-shadow-[0_0_12px_rgba(251,100,182,0.8)]">
           <polygon points="100,20 170,70 170,150 100,180 30,150 30,70" />
           <polygon points="100,50 150,85 150,135 100,155 50,135 50,85" strokeDasharray="4 4" />
@@ -147,7 +151,7 @@ export default function AboutMe() {
 
       {/* Discover Button & Bouncing Badges (Bottom Center) */}
       <div className="hidden md:inline-block absolute bottom-8 left-1/2 -translate-x-1/2 border border-[#FB64B6]/20 z-30 rounded-full bg-[#0c0c0c]/85 backdrop-blur-md shadow-[0_0_15px_rgba(0,0,0,0.8)]">
-        <button className="p-3.5 px-16 text-xs font-orbitron font-bold uppercase tracking-widest text-neutral-200 cursor-pointer hover:bg-[#FB64B6] hover:text-black transition-all duration-300 rounded-full">
+        <button aria-label="Discover more about my work" className="p-3.5 px-16 text-xs font-orbitron font-bold uppercase tracking-widest text-neutral-200 cursor-pointer hover:bg-[#FB64B6] hover:text-black transition-all duration-300 rounded-full">
           Discover
         </button>
         {/* Floating Badges */}
@@ -157,7 +161,7 @@ export default function AboutMe() {
         <div className="absolute text-[10px] tracking-widest font-orbitron uppercase px-3 py-1 font-black bg-white text-black left-[-15%] top-7 rotate-12 rounded-sm shadow-[0_4px_10px_rgba(255,255,255,0.2)]">
           Projects
         </div>
-        <div className="absolute text-[10px] tracking-widest font-orbitron uppercase px-3 py-1 font-black bg-black text-[#FB64B6] border border-[#FB64B6] left-[35%] top-[-14px] rotate-3 rounded-sm shadow-[0_4px_10px_rgba(251,100,182,0.2)]">
+        <div className="absolute text-[10px] tracking-widest font-orbitron uppercase px-3 py-1 font-black bg-black text-[#FB64B6] border border-[#FB64B6] left-[35%] -top-3.5 rotate-3 rounded-sm shadow-[0_4px_10px_rgba(251,100,182,0.2)]">
           Skills
         </div>
       </div>

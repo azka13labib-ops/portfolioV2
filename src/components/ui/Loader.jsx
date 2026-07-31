@@ -13,7 +13,7 @@ export default function Loader() {
     const navbar = document.getElementById("navbar-container");
     if (navbar) navbar.style.opacity = "0";
 
-    // Keep loader for a short duration
+    // Keep loader for a brief duration
     const timer = setTimeout(() => {
       setLoading(false);
       // Restore scroll and navbar when loading finishes
@@ -21,7 +21,7 @@ export default function Loader() {
       document.body.style.overflow = ""; 
       const navbar = document.getElementById("navbar-container");
       if (navbar) navbar.style.opacity = "1";
-    }, 800);
+    }, 300);
     
     return () => {
       document.documentElement.style.overflow = "";
