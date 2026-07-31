@@ -85,7 +85,7 @@ export default function Navbar() {
   const lineStyle = { backgroundColor: "#000000" };
 
   return (
-    <div id="navbar-container" className="fixed inset-0 pointer-events-none z-999 transition-opacity duration-300">
+    <div id="navbar-container" role="navigation" aria-label="Main navigation" className="fixed inset-0 pointer-events-none z-999 transition-opacity duration-300">
       {/* Click-to-Close Backdrop Overlay when Menu is Open */}
       <AnimatePresence>
         {isOpen && (
@@ -154,8 +154,10 @@ export default function Navbar() {
             initial="initial"
             animate="animate"
             exit="exit"
-            className="absolute top-24 right-4 md:right-16 lg:right-24 w-[280px] h-[310px] flex items-center justify-center pointer-events-auto backdrop-blur-md bg-white/85 rounded-3xl shadow-[0_15px_40px_rgba(0,0,0,0.12)] border border-white/50 overflow-hidden"
+            className="absolute top-24 right-4 md:right-16 lg:right-24 w-70 h-77.5 flex items-center justify-center pointer-events-auto backdrop-blur-md bg-white/85 rounded-3xl shadow-[0_15px_40px_rgba(0,0,0,0.12)] border border-white/50 overflow-hidden"
           >
+            {/* Hover Image Reveal (Desktop Only) */}
+            <div className="hidden lg:block absolute left-full ml-12 top-1/2 -translate-y-1/2 w-70 h-77.5 rounded-2xl overflow-hidden pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500 shadow-2xl border border-white/10"></div>
             {/* Clean Vertical Links (Perfect Readability & Alignment) */}
             <nav className="relative w-full h-full z-10 px-8 py-7 flex flex-col justify-center gap-3 font-sans">
               {menuItems.map((item, idx) => (

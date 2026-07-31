@@ -237,7 +237,7 @@ export default function Skills() {
       {/* Black Wave Divider (extends About section into Skills) */}
       <div className="absolute top-0 left-0 w-full leading-none pointer-events-none z-0">
         <svg
-          className="relative block w-full h-[120px] md:h-[200px]"
+          className="relative block w-full h-30 md:h-50"
           viewBox="0 0 1200 200"
           preserveAspectRatio="none"
           xmlns="http://www.w3.org/2000/svg"
@@ -249,7 +249,7 @@ export default function Skills() {
         </svg>
       </div>
 
-      <div className="max-w-[1400px] mx-auto w-full z-10 grid grid-cols-1 xl:grid-cols-12 gap-16 xl:gap-8 items-start">
+      <div className="max-w-350 mx-auto w-full z-10 grid grid-cols-1 xl:grid-cols-12 gap-16 xl:gap-8 items-start">
         
         {/* Left Column: Intro Text & Massive Typography */}
         <div className="xl:col-span-5 flex flex-col relative pt-8">
@@ -327,6 +327,9 @@ export default function Skills() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4 md:p-8"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${activeModal} skills`}
             onClick={() => setActiveModal(null)}
           >
             <motion.div
@@ -349,6 +352,7 @@ export default function Skills() {
                 </h3>
                 <button 
                   onClick={() => setActiveModal(null)}
+                  aria-label="Close skills dialog"
                   className="text-white/50 hover:text-white transition-colors p-2"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-6 h-6">

@@ -21,7 +21,7 @@ export default function Loader() {
       document.body.style.overflow = ""; 
       const navbar = document.getElementById("navbar-container");
       if (navbar) navbar.style.opacity = "1";
-    }, 2500);
+    }, 800);
     
     return () => {
       document.documentElement.style.overflow = "";
@@ -86,7 +86,7 @@ export default function Loader() {
             
             {/* Expanding Line */}
             <motion.div 
-              className="h-px bg-white/10 w-[150px] relative overflow-hidden"
+              className="h-px bg-white/10 w-37.5 relative overflow-hidden"
             >
               <motion.div 
                 initial={{ x: "-100%" }}

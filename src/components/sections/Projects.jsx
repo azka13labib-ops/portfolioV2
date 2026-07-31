@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaGithub, FaExternalLinkAlt, FaTimes, FaExpandAlt, FaCheckCircle, FaStar } from "react-icons/fa";
 
@@ -102,7 +103,7 @@ export default function Projects() {
       className="relative w-full min-h-screen bg-[#050505] text-white py-24 px-6 md:px-12 lg:px-20 flex flex-col justify-center z-30"
     >
       {/* Background Glow Accents */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#FB64B6]/10 rounded-full blur-[160px] pointer-events-none"></div>
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-150 h-150 bg-[#FB64B6]/10 rounded-full blur-[160px] pointer-events-none"></div>
 
       <div className="max-w-7xl mx-auto w-full relative z-10">
         
@@ -130,16 +131,20 @@ export default function Projects() {
               whileHover={{ y: -6 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
               onClick={() => setSelectedProject(project)}
-              className={`${project.gridSpan} group relative bg-[#0e0e0e] border border-white/10 hover:border-[#FB64B6]/50 rounded-3xl overflow-hidden cursor-pointer shadow-xl flex flex-col justify-between transition-colors duration-300 min-h-[360px] md:min-h-[400px]`}
+              role="button"
+              aria-label={`View details for ${project.title}`}
+              className={`${project.gridSpan} group relative bg-[#0e0e0e] border border-white/10 hover:border-[#FB64B6]/50 rounded-3xl overflow-hidden cursor-pointer shadow-xl flex flex-col justify-between transition-colors duration-300 min-h-90 md:min-h-100`}
             >
               {/* Background Image Container */}
               <div className="absolute inset-0 z-0 overflow-hidden">
-                <img 
+                <Image 
                   src={project.image} 
                   alt={project.title}
-                  className="w-full h-full object-cover object-center opacity-25 group-hover:opacity-45 group-hover:scale-105 transition-all duration-700 ease-out" 
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover object-center opacity-25 group-hover:opacity-45 group-hover:scale-105 transition-all duration-700 ease-out" 
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0e0e0e] via-[#0e0e0e]/80 to-transparent"></div>
+                <div className="absolute inset-0 bg-linear-to-t from-[#0e0e0e] via-[#0e0e0e]/80 to-transparent"></div>
               </div>
 
               {/* Card Top Badges */}
@@ -198,6 +203,9 @@ export default function Projects() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedProject(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${selectedProject.title} case study`}
             className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-black/85 backdrop-blur-xl"
           >
             <motion.div
@@ -218,6 +226,7 @@ export default function Projects() {
                 </div>
                 <button 
                   onClick={() => setSelectedProject(null)}
+                  aria-label="Close dialog"
                   className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-neutral-400 hover:text-white flex items-center justify-center transition-colors"
                 >
                   <FaTimes className="text-sm" />
@@ -227,13 +236,15 @@ export default function Projects() {
               {/* Modal Scrollable Body */}
               <div className="overflow-y-auto p-6 md:p-10 space-y-8">
                 {/* Banner Image */}
-                <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden border border-white/10 shadow-lg">
-                  <img 
+                <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-white/10 shadow-lg">
+                  <Image 
                     src={selectedProject.image} 
                     alt={selectedProject.title} 
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 800px"
+                    className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                  <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent"></div>
                   <div className="absolute bottom-6 left-6 right-6">
                     <span className="px-3 py-1 text-[10px] font-mono font-bold bg-[#FB64B6] text-black rounded-full uppercase tracking-wider">
                       {selectedProject.tech[0]} Stack

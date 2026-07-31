@@ -240,7 +240,7 @@ export default function Hero() {
         <div className="relative hero-avatar-box">
           
           {/* Rotating Circular Badge "AVAILABLE FOR WORK" (Floating Top-Right) */}
-          <div className="absolute right-[-35px] top-[-35px] w-20 h-20 z-30 select-none pointer-events-none">
+          <div className="absolute -right-8.75 -top-8.75 w-20 h-20 z-30 select-none pointer-events-none">
             <svg viewBox="0 0 100 100" className="w-full h-full animate-[spin_12s_linear_infinite]">
               <defs>
                 <path
@@ -257,9 +257,9 @@ export default function Hero() {
           </div>
 
           {/* Wrapper for Avatar + Overlays */}
-          <div className="relative w-[240px] h-[320px] md:w-[300px] md:h-[400px]">
+          <div className="relative w-60 h-80 md:w-75 md:h-100">
             {/* Star Overlay - SVG Vector (Top-Left, outside overflow-hidden) */}
-            <div className="absolute left-[-25px] top-[-25px] -rotate-12 w-16 h-16 select-none pointer-events-none z-30">
+            <div className="absolute -left-6.25 -top-6.25 -rotate-12 w-16 h-16 select-none pointer-events-none z-30">
               <svg viewBox="0 0 24 24" fill="#FB64B6" className="w-full h-full drop-shadow-[0_0_8px_rgba(251,100,182,0.85)]">
                 <path d="M12 .587l3.668 7.431 8.2 1.192-5.934 5.787 1.4 8.168L12 18.896l-7.334 3.857 1.4-8.168L.132 9.41l8.2-1.192L12 .587z" />
               </svg>
@@ -305,7 +305,7 @@ export default function Hero() {
         </div>
 
         {/* Left Column: Download CV (Desktop Only) */}
-        <div className="hero-left-col hidden md:absolute md:left-[4%] md:top-[35%] z-20 md:w-[300px] 2xl:w-[350px] md:flex justify-center">
+        <div className="hero-left-col hidden md:absolute md:left-[4%] md:top-[35%] z-20 md:w-75 2xl:w-87.5 md:flex justify-center">
           <div className="relative group inline-block whitespace-nowrap">
             <a
               href="/pdf/CV 2026.pdf"
@@ -362,7 +362,7 @@ export default function Hero() {
         </div>
 
         {/* Right Column: Job Titles (Desktop Only) */}
-        <div className="hero-right-col hidden md:absolute md:top-[30%] md:right-[4%] z-20 md:w-[300px] 2xl:w-[350px] md:flex justify-center md:justify-end">
+        <div className="hero-right-col hidden md:absolute md:top-[30%] md:right-[4%] z-20 md:w-75 2xl:w-87.5 md:flex justify-center md:justify-end">
           <div className="font-orbitron uppercase text-black font-black text-3xl 2xl:text-3xl scale-y-150 flex flex-col gap-2 items-end text-right whitespace-nowrap">
             <div className="hero-title-line font-black ml-3 text-black">Fullstack Developer</div>
             <div className="hero-title-line font-black text-base lg:text-lg text-[#FB64B6]">Crafting Digital Products</div>
@@ -372,7 +372,7 @@ export default function Hero() {
 
 
         {/* Absolute Bottom Left: Welcome Tagline */}
-        <div className="absolute bottom-[10%] left-[4%] z-20 w-[300px] lg:w-[420px] 2xl:w-[450px] text-black hidden md:block hero-bottom-item">
+        <div className="absolute bottom-[10%] left-[4%] z-20 w-75 lg:w-105 2xl:w-112.5 text-black hidden md:block hero-bottom-item">
           <div className="font-mono text-neutral-800 tracking-widest text-lg">
             Welcome to my <span className="font-caveat font-bold text-blue-500 text-sm">portfolio</span>, where you can get an idea about, <span className="font-caveat font-black text-sm">me</span> and explore my latest <span className="font-caveat italic font-semibold text-pink-500 text-xs">projects</span>.
           </div>
