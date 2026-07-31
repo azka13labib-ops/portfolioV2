@@ -118,6 +118,13 @@ export default function RootLayout({
             }),
           }}
         />
+        {/* Preload LCP hero image at highest priority */}
+        <link
+          rel="preload"
+          href="/img/image.png"
+          as="image"
+          fetchPriority="high"
+        />
       </head>
       <body className="min-h-full flex flex-col bg-black text-white selection:bg-[#FB64B6] selection:text-black overflow-x-hidden">
         {children}

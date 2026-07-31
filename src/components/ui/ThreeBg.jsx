@@ -1,56 +1,65 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useState, useEffect } from "react";
 
-function Particles() {
-  const pointsRef = useRef(null);
-  const count = 120;
-  
-  // Use state initializer to generate particle positions once.
-  // This avoids accessing refs during render.
-  const [positions] = useState(() => {
-    const arr = new Float32Array(count * 3);
-    for (let i = 0; i < count * 3; i += 3) {
-      arr[i] = (Math.random() - 0.5) * 15;     // X
-      arr[i + 1] = (Math.random() - 0.5) * 15; // Y
-      arr[i + 2] = (Math.random() - 0.5) * 10 - 2; // Z
+// Lazy-loaded Three.js canvas - only on desktop, only after LCP
+function ThreeCanvas() {
+  const [ThreeComponent, setThreeComponent] = useState(null);
+
+  useEffect(() => {
+    // Only load Three.js on non-mobile devices to avoid LCP penalty
+    const isMobile = window.innerWidth < 768;
+    if (isMobile) return;
+
+    // Defer after LCP by waiting for page to be idle
+    const load = () => {
+      import("./ThreeCanvas").then((mod) => {
+        setThreeComponent(() => mod.default);
+      });
+    };
+
+    if ("requestIdleCallback" in window) {
+      requestIdleCallback(load, { timeout: 2000 });
+    } else {
+      setTimeout(load, 1000);
     }
-    return arr;
-  });
+  }, []);
 
-  useFrame((state) => {
-    if (!pointsRef.current) return;
-    pointsRef.current.rotation.y = state.clock.getElapsedTime() * 0.012;
-    pointsRef.current.rotation.x = state.clock.getElapsedTime() * 0.006;
-  });
+  if (!ThreeComponent) return null;
+  return <ThreeComponent />;
+}
 
+// CSS-only particle background for mobile (zero JS cost)
+function CSSParticles() {
   return (
-    <points ref={pointsRef}>
-      <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[positions, 3]}
+    <div className="absolute inset-0 z-0 w-full h-full overflow-hidden pointer-events-none md:hidden" aria-hidden="true">
+      {Array.from({ length: 20 }).map((_, i) => (
+        <div
+          key={i}
+          className="absolute rounded-full bg-[#FB64B6]/30"
+          style={{
+            width: `${2 + (i % 4)}px`,
+            height: `${2 + (i % 4)}px`,
+            left: `${(i * 17 + 5) % 95}%`,
+            top: `${(i * 23 + 10) % 90}%`,
+            animation: `pulse ${2 + (i % 3)}s ease-in-out infinite`,
+            animationDelay: `${(i * 0.3) % 2}s`,
+          }}
         />
-      </bufferGeometry>
-      <pointsMaterial
-        size={0.06}
-        color="#FB64B6" /* Pink particles to match theme */
-        sizeAttenuation
-        transparent
-        opacity={0.35}
-      />
-    </points>
+      ))}
+    </div>
   );
 }
 
 export default function ThreeBg() {
   return (
-    <div className="absolute inset-0 z-0 w-full h-full overflow-hidden pointer-events-none">
-      <Canvas camera={{ position: [0, 0, 5], fov: 75 }} gl={{ alpha: true, antialias: false }} dpr={[1, 1.5]}>
-        <ambientLight intensity={0.5} />
-        <Particles />
-      </Canvas>
-    </div>
+    <>
+      {/* CSS particles on mobile - no JS cost */}
+      <CSSParticles />
+      {/* Three.js only on desktop, after LCP */}
+      <div className="hidden md:block absolute inset-0 z-0 w-full h-full overflow-hidden pointer-events-none">
+        <ThreeCanvas />
+      </div>
+    </>
   );
 }

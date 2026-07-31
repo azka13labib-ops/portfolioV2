@@ -94,11 +94,65 @@ export default function Hero() {
     // Register ScrollTrigger client-side only
     gsap.registerPlugin(ScrollTrigger);
 
-    const ctx = gsap.context(() => {
-      // 1. Watermark ScrollTrigger Parallax
-      if (watermarkRef.current) {
-        gsap.to(watermarkRef.current, {
-          xPercent: -15, // horizontal slide
+    let ctx;
+
+    // Defer animations until after LCP to prevent blocking main thread
+    const initAnimations = () => {
+      ctx = gsap.context(() => {
+        // 1. Watermark ScrollTrigger Parallax
+        if (watermarkRef.current) {
+          gsap.to(watermarkRef.current, {
+            xPercent: -15,
+            ease: "none",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          });
+        }
+
+        // 2. Right Text Lines Stagger entrance
+        gsap.from(".hero-title-line", {
+          opacity: 0,
+          y: 40,
+          stagger: 0.15,
+          duration: 1,
+          ease: "power3.out",
+          delay: 0.2,
+        });
+
+        // 3. Wavy Underline Draw-in Animation
+        if (wavyPathRef.current) {
+          const length = wavyPathRef.current.getTotalLength?.() || 200;
+          gsap.fromTo(
+            wavyPathRef.current,
+            { strokeDasharray: length, strokeDashoffset: length },
+            {
+              strokeDashoffset: 0,
+              duration: 1.2,
+              ease: "power2.inOut",
+              delay: 0.8,
+            }
+          );
+        }
+
+        // 4. Lower Items fade-in
+        gsap.from(".hero-bottom-item", {
+          opacity: 0,
+          y: 20,
+          stagger: 0.15,
+          duration: 0.8,
+          ease: "power2.out",
+          delay: 0.5,
+        });
+
+        // 5. Scroll Parallax Animations
+        gsap.to(".hero-avatar-box", {
+          scale: 0.8,
+          opacity: 0,
+          y: -30,
           ease: "none",
           scrollTrigger: {
             trigger: containerRef.current,
@@ -107,100 +161,54 @@ export default function Hero() {
             scrub: true,
           },
         });
-      }
 
-      // 2. Right Text Lines Stagger entrance
-      gsap.from(".hero-title-line", {
-        opacity: 0,
-        y: 40,
-        stagger: 0.15,
-        duration: 1,
-        ease: "power3.out",
-        delay: 0.6,
-      });
+        gsap.to(".hero-left-col", {
+          x: -120,
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
 
-      // 3. Wavy Underline Draw-in Animation
-      if (wavyPathRef.current) {
-        const length = wavyPathRef.current.getTotalLength?.() || 200;
-        gsap.fromTo(
-          wavyPathRef.current,
-          { strokeDasharray: length, strokeDashoffset: length },
-          {
-            strokeDashoffset: 0,
-            duration: 1.2,
-            ease: "power2.inOut",
-            delay: 1.3,
-          }
-        );
-      }
+        gsap.to(".hero-right-col", {
+          x: 120,
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
 
-      // 4. Lower Items fade-in
-      gsap.from(".hero-bottom-item", {
-        opacity: 0,
-        y: 20,
-        stagger: 0.15,
-        duration: 0.8,
-        ease: "power2.out",
-        delay: 1.0,
-      });
+        gsap.to(".hero-bottom-item", {
+          y: 80,
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
 
-      // 5. Scroll Parallax Animations
-      // Profile avatar card: scale down and fade out
-      gsap.to(".hero-avatar-box", {
-        scale: 0.8,
-        opacity: 0,
-        y: -30,
-        ease: "none",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
+      }, containerRef);
+    };
 
-      // Left Column: slide left and fade out
-      gsap.to(".hero-left-col", {
-        x: -120,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
+    // Use requestIdleCallback to defer after LCP
+    if ("requestIdleCallback" in window) {
+      requestIdleCallback(initAnimations, { timeout: 1500 });
+    } else {
+      setTimeout(initAnimations, 300);
+    }
 
-      // Right Column: slide right and fade out
-      gsap.to(".hero-right-col", {
-        x: 120,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-
-      // Bottom elements: slide down and fade out
-      gsap.to(".hero-bottom-item", {
-        y: 80,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-
-    }, containerRef);
-
-    return () => ctx.revert();
+    return () => ctx?.revert();
   }, []);
 
   return (
