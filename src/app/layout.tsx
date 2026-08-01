@@ -18,7 +18,7 @@ const spaceMono = Space_Mono({
   subsets: ["latin"],
 });
 
-const siteUrl = "https://azkalabib.dev";
+const siteUrl = "https://azka-portfolio.my.id";
 
 export const metadata: Metadata = {
   title: "Azka Labib | Full Stack Developer Portfolio",
