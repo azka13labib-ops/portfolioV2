@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://azkalabib.dev/sitemap.xml
+Sitemap: https://azka-portfolio.my.id/sitemap.xml
