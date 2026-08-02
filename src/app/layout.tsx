@@ -93,6 +93,7 @@ export default function RootLayout({
       className={`${orbitron.variable} ${caveat.variable} ${spaceMono.variable} h-full antialiased overflow-x-hidden`}
     >
       <head>
+        {/* Person Schema — digunakan AI untuk memverifikasi identitas */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -100,11 +101,21 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Person",
               name: "Azka Labib",
+              alternateName: "Azka Labib Abdillah Zain",
               url: siteUrl,
+              image: `${siteUrl}/img/image.png`,
               jobTitle: "Full Stack Developer",
+              description:
+                "Azka Labib is a Full Stack Developer from Indonesia, specializing in building modern web applications using Next.js, Laravel, and React. Passionate about scalable digital products and meaningful user experiences.",
+              email: "azka13labib@gmail.com",
+              nationality: {
+                "@type": "Country",
+                name: "Indonesia",
+              },
               sameAs: [
                 "https://github.com/azka13labib-ops",
                 "https://www.linkedin.com/in/azka-labib-abdillah-zain-07797738a/",
+                "https://wa.me/6283155761573",
               ],
               knowsAbout: [
                 "Next.js",
@@ -114,7 +125,30 @@ export default function RootLayout({
                 "TypeScript",
                 "Node.js",
                 "PostgreSQL",
+                "Full Stack Web Development",
+                "Frontend Development",
+                "Backend Development",
               ],
+            }),
+          }}
+        />
+        {/* WebSite Schema — membantu AI mengidentifikasi pemilik website */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "Azka Labib Portfolio",
+              url: siteUrl,
+              description:
+                "Official portfolio website of Azka Labib, a Full Stack Developer specializing in Next.js, Laravel, and React.",
+              author: {
+                "@type": "Person",
+                name: "Azka Labib",
+                url: siteUrl,
+              },
+              inLanguage: "en",
             }),
           }}
         />

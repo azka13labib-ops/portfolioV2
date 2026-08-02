@@ -1,4 +1,31 @@
+# Allow all standard crawlers
 User-agent: *
 Allow: /
 
+# Explicitly allow AI training / indexing bots
+# ChatGPT / OpenAI
+User-agent: GPTBot
+Allow: /
+
+# Google Gemini / AI Overviews
+User-agent: Google-Extended
+Allow: /
+
+# Perplexity AI
+User-agent: PerplexityBot
+Allow: /
+
+# Anthropic Claude
+User-agent: ClaudeBot
+Allow: /
+
+# Meta AI
+User-agent: FacebookBot
+Allow: /
+
+# Common Web AI crawler
+User-agent: CCBot
+Allow: /
+
+# Sitemap location
 Sitemap: https://azka-portfolio.my.id/sitemap.xml

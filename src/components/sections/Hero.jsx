@@ -278,7 +278,7 @@ export default function Hero() {
               {!profileError ? (
                 <Image
                   src="/img/image.png"
-                  alt="Profile photo"
+                  alt="Azka Labib - Full Stack Developer from Indonesia"
                   fill
                   sizes="(max-width: 768px) 240px, 300px"
                   priority
