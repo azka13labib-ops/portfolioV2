@@ -16,7 +16,7 @@ Personal portfolio website built with Next.js 16, React 19, and Three.js. Design
 
 ## Getting Started
 
-Install dependencies:a
+Install dependencies:
 
 ```bash
 pnpm install
@@ -34,7 +34,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Project Structure
 
-```
+```text
 src/
   app/          # Next.js App Router pages and layout
   components/
