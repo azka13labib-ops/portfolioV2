@@ -26,20 +26,21 @@ const projectsData = [
   },
   {
     id: 2,
-    title: "OpsBase",
-    subtitle: "Discord Community Admin Mobile Suite",
+    title: "CowoBingung",
+    subtitle: "2D Story-Driven Visual Novel Game",
     featured: false,
     gridSpan: "lg:col-span-4 md:col-span-1",
-    description: "Aplikasi seluler (mobile) modern khusus untuk administrator dan moderator komunitas Discord. Dilengkapi dengan dashboard statistik real-time, sistem moderasi cepat (Warn, Mute, Kick, Ban), dan manajemen event.",
+    description: "Game visual novel 2D berbasis cerita yang dikembangkan menggunakan Godot Engine. Menampilkan sistem dialogue interaktif yang reusable, multi-outfit system, dan episode berbasis scene dengan environment sekolah MPLS yang imersif.",
     features: [
-      "Dashboard Statistik Server & Aktivitas Member",
-      "Aksi Moderasi Cepat (Kick, Ban, Mute, Warn)",
-      "Manajemen Event Komunitas & Pengingat Otomatis"
+      "Sistem Dialogue Interaktif & Reusable Dialogue Engine",
+      "Multi-Outfit System dengan Sprite Sheet Dinamis",
+      "Episode Berbasis Scene & Environment MPLS School"
     ],
-    tech: ["Flutter", "Supabase", "TypeScript"],
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1000&auto=format&fit=crop",
-    github: "https://github.com/azka13labib-ops/OpsBase",
+    tech: ["Godot", "GDScript"],
+    image: "https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=1000&auto=format&fit=crop",
+    github: "https://github.com/azka13labib-ops/CowoBingung-",
     live: "#",
+    wip: true,
   },
   {
     id: 3,
@@ -60,36 +61,36 @@ const projectsData = [
   },
   {
     id: 4,
-    title: "Azkatravel Trip Studio",
-    subtitle: "End-to-End Travel Booking Engine",
+    title: "Spanel",
+    subtitle: "Self-Hosted PaaS with AI DevOps Agent",
     featured: false,
     gridSpan: "lg:col-span-4 md:col-span-1",
-    description: "Sistem informasi dan manajemen pemesanan travel. Dirancang untuk memberikan pengalaman booking yang seamless bagi pelanggan, lengkap dengan manajemen paket wisata dan rute perjalanan.",
+    description: "Platform self-hosted PaaS modern alternatif Vercel/Railway, dibangun dengan Go single binary yang meng-embed frontend Next.js. Zero-config, zero-downtime deployment dengan AI DevOps Agent untuk diagnostik & optimasi container otomatis.",
     features: [
-      "Katalog Paket Wisata & Pilihan Rute Fleksibel",
-      "Formulir Reservasi Seamless & Kalkulasi Biaya Otomatis",
-      "Sistem Konfirmasi Tiket & Invoice Digital"
+      "Docker-Native & Zero-Config Buildpack Detection (Node, Python, Go, Static)",
+      "GitHub Integration (PAT) & Real-time Metrics via SSE",
+      "AI-Assisted Engine untuk Diagnostik Error & Optimasi Config"
     ],
-    tech: ["React", "Supabase", "TypeScript", "Tailwind CSS"],
-    image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1000&auto=format&fit=crop",
-    github: "https://github.com/azka13labib-ops/Azkatravel-Trip-Studio",
+    tech: ["Go", "Next.js", "Docker", "SQLite"],
+    image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=1000&auto=format&fit=crop",
+    github: "https://github.com/azka13labib-ops/Spanel",
     live: "#",
   },
   {
     id: 5,
-    title: "Vorxa (To-Do List)",
-    subtitle: "Minimalist Productivity & Task Tracker",
+    title: "ArthaOS",
+    subtitle: "Modern POS & WhatsApp Commerce Platform",
     featured: false,
     gridSpan: "lg:col-span-4 md:col-span-1",
-    description: "Aplikasi manajemen tugas (to-do list) yang produktif dan elegan. Mengusung konsep minimalis namun powerful dengan fitur pelacakan prioritas, tenggat waktu, serta status penyelesaian pekerjaan.",
+    description: "Platform kasir POS enterprise & manajemen bisnis ritel terintegrasi untuk UMKM Indonesia. Dilengkapi AI Copilot berbasis Groq LPU, WhatsApp Hub untuk otomasi penjualan, manajemen stok multi-outlet, dan laporan laba rugi real-time.",
     features: [
-      "Manajemen Kategori Tugas & Skala Prioritas Workload",
-      "Pelacak Tenggat Waktu (Deadline) & Pengingat",
-      "Antarmuka Sleek & Mode Gelap Modern"
+      "POS Kasir Cepat Multi-Metode (QRIS, Transfer, Kasbon)",
+      "WhatsApp Hub & AI Copilot (Groq LPU) untuk Otomasi Bisnis",
+      "Manajemen Stok Multi-Outlet & Laporan Laba Rugi Real-time"
     ],
-    tech: ["Flutter", "Supabase", "TypeScript"],
-    image: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?q=80&w=1000&auto=format&fit=crop",
-    github: "https://github.com/azka13labib-ops/TO-DO-LIST",
+    tech: ["Go", "Next.js", "PostgreSQL", "TypeScript"],
+    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=1000&auto=format&fit=crop",
+    github: "https://github.com/azka13labib-ops/ArthaOS",
     live: "#",
   }
 ];
@@ -152,6 +153,10 @@ export default function Projects() {
                 {project.featured ? (
                   <span className="flex items-center gap-1.5 px-3.5 py-1 text-[11px] font-mono font-bold bg-[#FB64B6] text-black rounded-full uppercase tracking-wider shadow-[0_0_15px_rgba(251,100,182,0.4)]">
                     <FaStar className="text-[10px]" /> Featured Case Study
+                  </span>
+                ) : project.wip ? (
+                  <span className="flex items-center gap-1.5 px-3 py-1 text-[10px] font-mono font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-full uppercase tracking-wider backdrop-blur-md">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse inline-block"></span> In Progress
                   </span>
                 ) : (
                   <span className="px-3 py-1 text-[10px] font-mono text-white/60 bg-white/10 rounded-full uppercase tracking-wider backdrop-blur-md border border-white/10">
