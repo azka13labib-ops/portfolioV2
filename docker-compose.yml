@@ -1,0 +1,34 @@
+# Backend + frontend in Docker. The print agent stays native on the Windows
+# PC attached to the printer (Docker cannot reach the Windows spooler):
+# point it at BACKEND_URL=http://<host-ip>:8000.
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      AGENT_TOKEN: ${AGENT_TOKEN:-dev-agent-token-change-me}
+      CASHIER_TOKEN: ${CASHIER_TOKEN:-dev-cashier-token-change-me}
+      VOUCHER_CODES: ${VOUCHER_CODES:-PRINTGRATIS}
+      ENABLE_TEST_PAYMENT: ${ENABLE_TEST_PAYMENT:-true}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+      PRICE_BW_IDR: ${PRICE_BW_IDR:-500}
+      PRICE_COLOR_IDR: ${PRICE_COLOR_IDR:-1500}
+      ORDER_TTL_MINUTES: ${ORDER_TTL_MINUTES:-30}
+      MAX_PAGES: ${MAX_PAGES:-200}
+      PRINTING_LEASE_MINUTES: ${PRINTING_LEASE_MINUTES:-15}
+      FAILED_RETENTION_MINUTES: ${FAILED_RETENTION_MINUTES:-120}
+    volumes:
+      - kiosk-data:/data
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  kiosk-data:
