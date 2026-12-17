@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #0b0912;
+}
+
+body {
+  font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(94, 234, 212, 0.3);
+  color: #f8fafc;
+}
+
+/* ---------- Monitor OS scrollbar ---------- */
+.azka-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+}
+.azka-scroll::-webkit-scrollbar {
+  width: 9px;
+}
+.azka-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.azka-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.azka-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(94, 234, 212, 0.5);
+  background-clip: content-box;
+}
+
+/* ---------- Subtle CRT / screen glass sheen ---------- */
+.screen-sheen {
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 32%),
+    radial-gradient(120% 90% at 50% 0%, rgba(56, 189, 248, 0.06), transparent 55%);
+}
+
+.screen-grid {
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5);
+  }
+  50% {
+    opacity: 0.65;
+    box-shadow: 0 0 0 5px rgba(74, 222, 128, 0);
+  }
+}
+.status-dot {
+  animation: soft-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes scan-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(110%);
+  }
+}
+.scan-sweep {
+  animation: scan-sweep 1.1s ease-in-out infinite;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise-in {
+  animation: rise-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Canvas wrapper should own its own stacking context so HUD stays above Html */
+.scene-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  isolation: isolate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot,
+  .scan-sweep,
+  .rise-in {
+    animation: none !important;
+  }
+}
