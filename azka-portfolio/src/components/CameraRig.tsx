@@ -53,6 +53,17 @@ export function CameraRig({ ready, zoomed }: CameraRigProps) {
   }, [])
 
   useEffect(() => {
+    const onResize = () => {
+      const controls = controlsRef.current
+      if (!controls || !ready || zoomed || animating.current || interacting.current) return
+      camera.position.copy(getRoomCamera(camera as THREE.PerspectiveCamera))
+      controls.update()
+    }
+    window.addEventListener('resize', onResize, { passive: true })
+    return () => window.removeEventListener('resize', onResize)
+  }, [ready, zoomed, camera])
+
+  useEffect(() => {
     const controls = controlsRef.current
     if (!controls || !ready) return
 
@@ -73,12 +84,12 @@ export function CameraRig({ ready, zoomed }: CameraRigProps) {
     const look = () => camera.lookAt(controls.target)
 
     if (zoomed) {
-      // Fit the 2.88 × 1.62 display with breathing room for any aspect ratio.
+      // Fit the scaled 2.36 × 1.33 display with breathing room for any aspect ratio.
       const perspective = camera as THREE.PerspectiveCamera
       const vFov = THREE.MathUtils.degToRad(perspective.fov)
-      const fitHeight = 1.62 / 2 / Math.tan(vFov / 2)
-      const fitWidth = 2.88 / 2 / (Math.tan(vFov / 2) * perspective.aspect)
-      const distance = Math.max(fitHeight, fitWidth) * 1.16
+      const fitHeight = 1.33 / 2 / Math.tan(vFov / 2)
+      const fitWidth = 2.36 / 2 / (Math.tan(vFov / 2) * perspective.aspect)
+      const distance = Math.max(fitHeight, fitWidth) * 1.15
       const targetZ = FOCUS_TARGET.z + distance
 
       const tl = gsap.timeline({

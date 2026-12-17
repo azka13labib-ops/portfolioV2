@@ -11,6 +11,7 @@ type Vec3 = [number, number, number]
 type DeskSceneProps = {
   zoomed: boolean
   onFocus: () => void
+  onBack?: () => void
 }
 
 /* ------------------------------------------------------------------ */
@@ -585,7 +586,7 @@ function PortraitMonitor({ portal }: { portal: { current: HTMLElement } }) {
   )
 }
 
-function Monitor({ zoomed, onFocus }: DeskSceneProps) {
+function Monitor({ zoomed, onFocus, onBack }: DeskSceneProps) {
   const gl = useThree((state) => state.gl)
   // A stable portal target keeps drei's <Html> root from being torn down and
   // re-created when R3F connects its event layer (which logs a React warning).
@@ -689,7 +690,7 @@ function Monitor({ zoomed, onFocus }: DeskSceneProps) {
               onContextMenu={(event) => event.preventDefault()}
             >
               <div style={{ width: 1440, height: 810, transform: `scale(${1280 / 1440})`, transformOrigin: 'top left' }}>
-                <AzkaOS />
+                <AzkaOS onBack={onBack} />
               </div>
             </div>
           </Html>
@@ -1440,7 +1441,7 @@ function PcTower() {
 /*  Room + scene                                                       */
 /* ------------------------------------------------------------------ */
 
-export function DeskScene({ zoomed, onFocus }: DeskSceneProps) {
+export function DeskScene({ zoomed, onFocus, onBack }: DeskSceneProps) {
   return (
     <>
       <color attach="background" args={['#0b0912']} />
@@ -1484,7 +1485,7 @@ export function DeskScene({ zoomed, onFocus }: DeskSceneProps) {
       <SlatWall />
       <WallDecor />
       <Desk />
-      <Monitor zoomed={zoomed} onFocus={onFocus} />
+      <Monitor zoomed={zoomed} onFocus={onFocus} onBack={onBack} />
 
       <ContactShadows
         position={[0, 0.012, 0.35]}
@@ -1509,7 +1510,7 @@ export function DeskScene({ zoomed, onFocus }: DeskSceneProps) {
 
       <EffectComposer>
         <Bloom mipmapBlur luminanceThreshold={1.1} intensity={0.4} />
-        <Vignette darkness={0.45} offset={0.25} />
+        <Vignette darkness={0.28} offset={0.35} />
       </EffectComposer>
     </>
   )

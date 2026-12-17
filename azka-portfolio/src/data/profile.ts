@@ -10,7 +10,7 @@ export const PROFILE = {
   timeZone: 'Asia/Jakarta',
   handles: {
     discord: 'azka.labib',
-    github: 'github.com/azkalabib',
+    github: 'github.com/azka13labib-ops',
     inquiry:
       "Hi Azka — I'd love to collaborate on a project. Here's what I have in mind:",
   },
