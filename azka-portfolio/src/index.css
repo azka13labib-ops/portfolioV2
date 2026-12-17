@@ -33,26 +33,48 @@ body {
   color: #f8fafc;
 }
 
-/* ---------- Monitor OS scrollbar ---------- */
-.azka-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+/* ---------- Monitor OS scrollbar (completely hidden native bars) ---------- */
+.azka-acid-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-.azka-scroll::-webkit-scrollbar {
-  width: 9px;
+.azka-acid-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
-.azka-scroll::-webkit-scrollbar-track {
-  background: transparent;
+.azka-acid-scroll::-webkit-scrollbar-button {
+  display: none;
 }
-.azka-scroll::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.22);
-  border-radius: 99px;
-  border: 2px solid transparent;
-  background-clip: content-box;
+
+/* ---------- Acid-Graphics / Neo-Brutalist Y2K typography helpers ---------- */
+.font-script {
+  font-family: 'Shrikhand', Georgia, serif;
 }
-.azka-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(94, 234, 212, 0.5);
-  background-clip: content-box;
+.font-pixel {
+  font-family: 'Silkscreen', 'Press Start 2P', monospace;
+}
+.font-display {
+  font-family: 'Syne', 'Space Grotesk', sans-serif;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 18s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
 
 /* ---------- Subtle CRT / screen glass sheen ---------- */
