@@ -1,7 +1,20 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { PRESS_SPRING, SNAP_SPRING } from '../lib/motion'
 import { MarqueeBar } from './MarqueeBar'
+
+const PORTFOLIO_LETTERS = ['P', 'o', 'r', 't', 'f', 'o', 'l', 'i', 'o'] as const
+
+// Narrower letters get tighter SVG viewBox widths so the wordmark reads naturally
+const LETTER_VIEWBOX_WIDTH: Record<string, number> = {
+  P: 104,
+  o: 96,
+  r: 84,
+  t: 80,
+  f: 78,
+  l: 64,
+  i: 60,
+}
 
 function useLiveWibClock() {
   const format = () =>
@@ -87,11 +100,54 @@ export function HeroSection({
   onScrollToProjects: () => void
 }) {
   const wibTime = useLiveWibClock()
+  const [rippleKey, setRippleKey] = useState(0)
+  const [isCoarsePointer, setIsCoarsePointer] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(pointer: coarse)').matches : false,
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(pointer: coarse)')
+    const onChange = (e: MediaQueryListEvent) => setIsCoarsePointer(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  // Cursor parallax (desktop only, zero React state updates on mousemove)
+  const rawX = useMotionValue(0)
+  const rawY = useMotionValue(0)
+  const springX = useSpring(rawX, { stiffness: 180, damping: 24 })
+  const springY = useSpring(rawY, { stiffness: 180, damping: 24 })
+
+  const wordX = useTransform(springX, [-1, 1], [-10, 10])
+  const wordY = useTransform(springY, [-1, 1], [-6, 6])
+  const wordRotate = useTransform(springX, [-1, 1], [-3.5, -0.5])
+
+  const tagX = useTransform(springX, [-1, 1], [14, -14])
+  const tagY = useTransform(springY, [-1, 1], [8, -8])
+
+  const parallaxEnabled = !isCoarsePointer && mode === 'monitor'
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!parallaxEnabled) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1
+    rawX.set(nx)
+    rawY.set(ny)
+  }
+
+  const handleMouseLeave = () => {
+    rawX.set(0)
+    rawY.set(0)
+  }
+
   const stop = (e: React.SyntheticEvent) => e.stopPropagation()
 
   return (
     <section
       ref={sectionRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
       className={`relative flex w-full flex-col justify-between overflow-hidden bg-[#050705] ${
         mode === 'fullscreen' ? 'min-h-[100dvh]' : 'h-full min-h-full'
       }`}
@@ -163,6 +219,7 @@ export function HeroSection({
           initial={{ opacity: 0, scale: 0.9, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ ...SNAP_SPRING, delay: 0.22 }}
+          style={parallaxEnabled ? { x: tagX, y: tagY } : undefined}
           className="pointer-events-none absolute right-[6%] top-[6%] hidden rotate-[4deg] sm:block sm:scale-110"
         >
           <div className="bg-[#A3FF00] px-2.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#050705]">
@@ -177,6 +234,7 @@ export function HeroSection({
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ ...SNAP_SPRING, delay: 0.26 }}
+          style={parallaxEnabled ? { x: tagX, y: tagY } : undefined}
           className="pointer-events-none absolute right-[6%] top-[44%] hidden rotate-[7deg] border border-[#A3FF00]/60 bg-[#0A0D0A] px-2 py-0.5 font-mono text-[9.5px] font-semibold text-[#A3FF00] sm:block sm:scale-110"
         >
           [v1.0.4]
@@ -186,6 +244,7 @@ export function HeroSection({
           initial={{ opacity: 0, scale: 0.9, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ ...SNAP_SPRING, delay: 0.28 }}
+          style={parallaxEnabled ? { x: tagX, y: tagY } : undefined}
           className="pointer-events-none absolute bottom-[8%] left-[6%] hidden -rotate-[5deg] rounded-[8px] border border-dashed border-[#A3FF00]/45 bg-[#0A0D0A]/90 px-3 py-2 font-mono text-[9px] leading-relaxed text-[#D4D4D4] sm:block sm:scale-110"
         >
           <div className="font-bold text-[#A3FF00]">STACK:</div>
@@ -197,6 +256,7 @@ export function HeroSection({
           initial={{ opacity: 0, scale: 0.9, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ ...SNAP_SPRING, delay: 0.32 }}
+          style={parallaxEnabled ? { x: tagX, y: tagY } : undefined}
           className="pointer-events-none absolute bottom-[6%] right-[7%] hidden rotate-[3deg] sm:block sm:scale-110"
         >
           <div
@@ -208,28 +268,37 @@ export function HeroSection({
           </div>
         </motion.div>
 
-        {/* Wide Guaranteed Inline SVG Wrapper (70% width, max 780px) */}
+        {/* Wide Guaranteed Wordmark Wrapper (70% width, max 780px) */}
         <div className="relative w-[88%] max-w-[780px] min-w-[280px] sm:w-[70%]">
           {/* [01] BACKEND & API (Above-Left) */}
-          <motion.button
-            type="button"
-            onPointerDown={stop}
-            onClick={(e) => {
-              e.stopPropagation()
-              onScrollToProjects()
-            }}
-            initial={{ opacity: 0, y: 10, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ ...SNAP_SPRING, delay: 0.14 }}
-            whileHover={{ y: -2, scale: 1.03, transition: PRESS_SPRING }}
-            whileTap={{ scale: 0.97, transition: PRESS_SPRING }}
-            className="absolute -top-14 left-[2%] z-20 inline-flex items-center gap-2 border border-white/25 bg-[#0A0D0A]/95 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-white sm:-top-16 sm:left-[4%] sm:text-[10px]"
+          <motion.div
+            style={parallaxEnabled ? { x: tagX, y: tagY } : undefined}
+            className="absolute -top-14 left-[2%] z-20 sm:-top-16 sm:left-[4%]"
           >
-            <span className="pointer-events-none absolute -left-1 -top-1 h-2 w-2 border-l border-t border-white/60" />
-            <span className="pointer-events-none absolute -bottom-1 -right-1 h-2 w-2 border-b border-r border-white/60" />
-            <PixelCpuIcon />
-            <span>[01] BACKEND &amp; API</span>
-          </motion.button>
+            <motion.button
+              type="button"
+              onPointerDown={stop}
+              onClick={(e) => {
+                e.stopPropagation()
+                onScrollToProjects()
+              }}
+              initial={{ opacity: 0, y: 10, scale: 0.94 }}
+              animate={{ opacity: 1, y: [0, -4, 0], scale: 1 }}
+              transition={{
+                opacity: { ...SNAP_SPRING, delay: 0.14 },
+                scale: { ...SNAP_SPRING, delay: 0.14 },
+                y: { duration: 3.4, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut', delay: 0.4 },
+              }}
+              whileHover={{ y: -2, scale: 1.03, transition: PRESS_SPRING }}
+              whileTap={{ scale: 0.97, transition: PRESS_SPRING }}
+              className="relative inline-flex items-center gap-2 border border-white/25 bg-[#0A0D0A]/95 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-white sm:text-[10px]"
+            >
+              <span className="pointer-events-none absolute -left-1 -top-1 h-2 w-2 border-l border-t border-white/60" />
+              <span className="pointer-events-none absolute -bottom-1 -right-1 h-2 w-2 border-b border-r border-white/60" />
+              <PixelCpuIcon />
+              <span>[01] BACKEND &amp; API</span>
+            </motion.button>
+          </motion.div>
 
           {/* SOFTWARE & SYSTEMS BUILDER (Centered above wordmark) */}
           <motion.div
@@ -241,133 +310,206 @@ export function HeroSection({
             SOFTWARE &amp; SYSTEMS BUILDER
           </motion.div>
 
-          {/* Massive Title Case "Portfolio" Inline SVG with 3-Layer Pixel Outline */}
+          {/* Per-Letter Animated Title Case "Portfolio" Wordmark */}
           <motion.div
             initial={{ opacity: 0, scale: 1.1, rotate: -4 }}
             animate={{ opacity: 1, scale: 1, rotate: -2 }}
             transition={SNAP_SPRING}
-            className="relative w-full select-none"
+            style={parallaxEnabled ? { x: wordX, y: wordY, rotate: wordRotate } : undefined}
+            onPointerDown={stop}
+            onClick={(e) => {
+              e.stopPropagation()
+              setRippleKey((k) => k + 1)
+            }}
+            className="relative w-full cursor-pointer select-none py-8"
+            role="img"
+            aria-label="Portfolio"
           >
-            {/* Pixel stars & 8-point asterisk hugging left of P & right of o */}
-            <svg
+            {/* 4-point pixel stars (twinkle) & 8-point asterisk (stepped retro spin) */}
+            <motion.svg
               aria-hidden="true"
               viewBox="0 0 24 24"
-              className="pointer-events-none absolute -left-6 -top-2 h-6 w-6 fill-[#A3FF00] sm:h-7 sm:w-7"
+              animate={{ scale: [1, 1.25, 0.9, 1], opacity: [0.85, 1, 0.75, 0.85] }}
+              transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+              className="pointer-events-none absolute -left-6 top-5 h-6 w-6 fill-[#A3FF00] sm:h-7 sm:w-7"
             >
               <path d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5z" />
-            </svg>
-            <svg
+            </motion.svg>
+            <motion.svg
               aria-hidden="true"
               viewBox="0 0 24 24"
-              className="pointer-events-none absolute -right-6 top-1 h-6 w-6 fill-[#A3FF00] sm:h-7 sm:w-7"
+              animate={{ scale: [1, 1.25, 0.9, 1], opacity: [0.8, 1, 0.7, 0.8] }}
+              transition={{ duration: 2.9, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+              className="pointer-events-none absolute -right-6 top-7 h-6 w-6 fill-[#A3FF00] sm:h-7 sm:w-7"
             >
               <path d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5z" />
-            </svg>
-            <svg
+            </motion.svg>
+            <motion.svg
               aria-hidden="true"
               viewBox="0 0 24 24"
-              className="pointer-events-none absolute -bottom-3 -right-4 h-7 w-7 fill-[#A3FF00] sm:h-8 sm:w-8"
+              animate={{ rotate: [0, 360] }}
+              transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
+              className="pointer-events-none absolute -right-4 bottom-4 h-7 w-7 fill-[#A3FF00] sm:h-8 sm:w-8"
             >
               <path d="M11 1h2v7.2l5.1-5.1 1.4 1.4-5.1 5.1H22v2h-7.6l5.1 5.1-1.4 1.4-5.1-5.1V23h-2v-7.6l-5.1 5.1-1.4-1.4 5.1-5.1H2v-2h7.6L4.5 6.9l1.4-1.4 5.1 5.1V1z" />
-            </svg>
+            </motion.svg>
 
-            <svg
-              viewBox="0 0 820 190"
-              className="block h-auto w-full overflow-visible"
-              role="img"
-              aria-label="Portfolio"
-            >
-              {/* Layer 1 (Back): Outer #A3FF00 blocky border */}
-              <text
-                x="410"
-                y="132"
-                textAnchor="middle"
-                className="font-pixel"
-                fontSize="112"
-                fontWeight="700"
-                letterSpacing="-3"
-                fill="none"
-                stroke="#A3FF00"
-                strokeWidth="26"
-                strokeLinejoin="miter"
-                strokeMiterlimit="3"
-              >
-                Portfolio
-              </text>
+            {/* 9 Per-Letter Animated Nodes */}
+            <div className="inline-flex w-full items-baseline justify-center gap-[0.01em]">
+              {PORTFOLIO_LETTERS.map((char, i) => {
+                const vw = LETTER_VIEWBOX_WIDTH[char] ?? 90
+                return (
+                  <motion.span
+                    key={`${char}-${i}-${rippleKey}`}
+                    initial={rippleKey > 0 ? { y: 0, x: 0 } : false}
+                    animate={
+                      rippleKey > 0
+                        ? { y: [0, -24, 0], x: [0, i % 2 === 0 ? 3 : -3, 0] }
+                        : undefined
+                    }
+                    transition={
+                      rippleKey > 0
+                        ? { duration: 0.36, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }
+                        : undefined
+                    }
+                    style={{ width: `${(vw / 758) * 100}%` }}
+                    className="inline-block shrink-0"
+                  >
+                    <motion.span
+                      animate={{
+                        y: [0, -7, 0],
+                        rotate: [0, i % 2 === 0 ? -1.8 : 1.8, 0],
+                      }}
+                      transition={{
+                        duration: 2.4,
+                        repeat: Infinity,
+                        repeatType: 'mirror',
+                        ease: 'easeInOut',
+                        delay: 0.45 + i * 0.11,
+                      }}
+                      whileHover={{
+                        y: -18,
+                        scale: 1.14,
+                        rotate: i % 2 === 0 ? 5 : -5,
+                        transition: { type: 'spring', stiffness: 520, damping: 20 },
+                      }}
+                      className="block w-full"
+                    >
+                      <svg
+                        viewBox={`0 0 ${vw} 160`}
+                        className="block h-auto w-full overflow-visible"
+                      >
+                        {/* Layer 1 (Back): Outer #A3FF00 blocky border */}
+                        <text
+                          x={vw / 2}
+                          y="118"
+                          textAnchor="middle"
+                          className="font-pixel"
+                          fontSize="112"
+                          fontWeight="700"
+                          fill="none"
+                          stroke="#A3FF00"
+                          strokeWidth="26"
+                          strokeLinejoin="miter"
+                          strokeMiterlimit="3"
+                        >
+                          {char}
+                        </text>
 
-              {/* Layer 2 (Middle): Thick #000000 inner separator stroke */}
-              <text
-                x="410"
-                y="132"
-                textAnchor="middle"
-                className="font-pixel"
-                fontSize="112"
-                fontWeight="700"
-                letterSpacing="-3"
-                fill="none"
-                stroke="#000000"
-                strokeWidth="14"
-                strokeLinejoin="miter"
-              >
-                Portfolio
-              </text>
+                        {/* Layer 2 (Middle): Thick #000000 inner separator stroke */}
+                        <text
+                          x={vw / 2}
+                          y="118"
+                          textAnchor="middle"
+                          className="font-pixel"
+                          fontSize="112"
+                          fontWeight="700"
+                          fill="none"
+                          stroke="#000000"
+                          strokeWidth="14"
+                          strokeLinejoin="miter"
+                        >
+                          {char}
+                        </text>
 
-              {/* Layer 3 (Front): Bright #B4FF00 fill */}
-              <text
-                x="410"
-                y="132"
-                textAnchor="middle"
-                className="font-pixel"
-                fontSize="112"
-                fontWeight="700"
-                letterSpacing="-3"
-                fill="#B4FF00"
-                stroke="#000000"
-                strokeWidth="2"
-                paintOrder="stroke fill"
-              >
-                Portfolio
-              </text>
-            </svg>
+                        {/* Layer 3 (Front): Bright #B4FF00 fill */}
+                        <text
+                          x={vw / 2}
+                          y="118"
+                          textAnchor="middle"
+                          className="font-pixel"
+                          fontSize="112"
+                          fontWeight="700"
+                          fill="#B4FF00"
+                          stroke="#000000"
+                          strokeWidth="2"
+                          paintOrder="stroke fill"
+                        >
+                          {char}
+                        </text>
+                      </svg>
+                    </motion.span>
+                  </motion.span>
+                )
+              })}
+            </div>
           </motion.div>
 
           {/* [02] DISCORD BOTS (Below-Left) */}
-          <motion.button
-            type="button"
-            onPointerDown={stop}
-            onClick={(e) => {
-              e.stopPropagation()
-              onScrollToProjects()
-            }}
-            initial={{ opacity: 0, y: 10, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ ...SNAP_SPRING, delay: 0.18 }}
-            whileHover={{ y: -2, scale: 1.03, transition: PRESS_SPRING }}
-            whileTap={{ scale: 0.97, transition: PRESS_SPRING }}
-            className="absolute -bottom-11 left-[6%] z-20 inline-flex items-center gap-2 border border-[#A3FF00]/50 bg-[#0A0D0A]/95 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-white sm:text-[10px]"
+          <motion.div
+            style={parallaxEnabled ? { x: tagX, y: tagY } : undefined}
+            className="absolute -bottom-8 left-[6%] z-20"
           >
-            <PixelInvaderIcon />
-            <span>[02] DISCORD BOTS</span>
-          </motion.button>
+            <motion.button
+              type="button"
+              onPointerDown={stop}
+              onClick={(e) => {
+                e.stopPropagation()
+                onScrollToProjects()
+              }}
+              initial={{ opacity: 0, y: 10, scale: 0.94 }}
+              animate={{ opacity: 1, y: [0, -4, 0], scale: 1 }}
+              transition={{
+                opacity: { ...SNAP_SPRING, delay: 0.18 },
+                scale: { ...SNAP_SPRING, delay: 0.18 },
+                y: { duration: 3.8, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut', delay: 0.8 },
+              }}
+              whileHover={{ y: -2, scale: 1.03, transition: PRESS_SPRING }}
+              whileTap={{ scale: 0.97, transition: PRESS_SPRING }}
+              className="inline-flex items-center gap-2 border border-[#A3FF00]/50 bg-[#0A0D0A]/95 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-white sm:text-[10px]"
+            >
+              <PixelInvaderIcon />
+              <span>[02] DISCORD BOTS</span>
+            </motion.button>
+          </motion.div>
 
           {/* [03] 3D & WEB UI (Below-Right) */}
-          <motion.button
-            type="button"
-            onPointerDown={stop}
-            onClick={(e) => {
-              e.stopPropagation()
-              onScrollToProjects()
-            }}
-            initial={{ opacity: 0, y: 10, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ ...SNAP_SPRING, delay: 0.22 }}
-            whileHover={{ y: -2, scale: 1.03, transition: PRESS_SPRING }}
-            whileTap={{ scale: 0.97, transition: PRESS_SPRING }}
-            className="absolute -bottom-11 right-[6%] z-20 inline-flex items-center gap-2 border border-[#A3FF00]/50 bg-[#0A0D0A]/95 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-white sm:text-[10px]"
+          <motion.div
+            style={parallaxEnabled ? { x: tagX, y: tagY } : undefined}
+            className="absolute -bottom-8 right-[6%] z-20"
           >
-            <WireframeCubeIcon />
-            <span>[03] 3D &amp; WEB UI</span>
-          </motion.button>
+            <motion.button
+              type="button"
+              onPointerDown={stop}
+              onClick={(e) => {
+                e.stopPropagation()
+                onScrollToProjects()
+              }}
+              initial={{ opacity: 0, y: 10, scale: 0.94 }}
+              animate={{ opacity: 1, y: [0, -4, 0], scale: 1 }}
+              transition={{
+                opacity: { ...SNAP_SPRING, delay: 0.22 },
+                scale: { ...SNAP_SPRING, delay: 0.22 },
+                y: { duration: 3.5, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut', delay: 1.2 },
+              }}
+              whileHover={{ y: -2, scale: 1.03, transition: PRESS_SPRING }}
+              whileTap={{ scale: 0.97, transition: PRESS_SPRING }}
+              className="inline-flex items-center gap-2 border border-[#A3FF00]/50 bg-[#0A0D0A]/95 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-white sm:text-[10px]"
+            >
+              <WireframeCubeIcon />
+              <span>[03] 3D &amp; WEB UI</span>
+            </motion.button>
+          </motion.div>
         </div>
       </div>
 
