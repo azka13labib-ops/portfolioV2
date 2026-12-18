@@ -49,7 +49,12 @@ export default function App() {
   }, [])
 
   if (isMobile) {
-    return <PortfolioUI mode="fullscreen" />
+    return (
+      <>
+        <PortfolioUI mode="fullscreen" />
+        <LoadingOverlay progress={100} mode="mobile" onDone={handleLoaded} />
+      </>
+    )
   }
 
   return (
@@ -91,7 +96,7 @@ export default function App() {
       </div>
 
       <Hud zoomed={zoomed} ready={ready} onFocus={focusMonitor} onBack={backToDesk} />
-      <LoadingOverlay progress={progress} onDone={handleLoaded} />
+      <LoadingOverlay progress={progress} mode="desktop" onDone={handleLoaded} />
     </div>
   )
 }
